@@ -4,17 +4,46 @@ import re
 from pathlib import Path
 
 
-def load_compatibility_overrides():
-    overrides_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "src_data",
-        "upstream_v2_overrides.json",
-    )
-    if not os.path.isfile(overrides_path):
+def get_v2_override(container):
+    overrides = container.get("_downgradeOverrides", {})
+    if not isinstance(overrides, dict):
         return {}
-    with open(overrides_path, "r", encoding="utf-8") as handle:
-        document = json.load(handle)
-    return document.get("profiles", {})
+    values = overrides.get("v2.0.0", {})
+    return values if isinstance(values, dict) else {}
+
+
+def load_template_compatibility_overrides(templates_root=None):
+    if templates_root is None:
+        project_root = Path(__file__).resolve().parent.parent
+        templates_root = project_root / "src_data"
+    else:
+        templates_root = Path(templates_root)
+    profiles = {}
+    for template_path in sorted(templates_root.rglob("*.jsonc")):
+        template = load_jsonc(template_path)
+        variants = template.get("variants", [])
+        if not isinstance(variants, list):
+            continue
+
+        base_values = get_v2_override(template)
+        relative_dir = template_path.parent.relative_to(templates_root).as_posix()
+        for variant in variants:
+            if not isinstance(variant, dict):
+                continue
+            filename = variant.get("fileName")
+            if not isinstance(filename, str):
+                continue
+
+            values = dict(base_values)
+            values.update(get_v2_override(variant))
+            if not values:
+                continue
+
+            relative_path = f"{relative_dir}/{filename}"
+            if relative_path in profiles:
+                raise ValueError(f"Duplicate compatibility override for {relative_path}")
+            profiles[relative_path] = {"set": values}
+    return profiles
 
 
 def apply_compatibility_override(data, override):
@@ -34,13 +63,10 @@ def load_jsonc(filepath):
 
 def downgrade_car_profile(data, base_data=None):
     downgraded = dict(data)
-    
-    # 1. Apply explicit _downgradeOverrides for v2.0.0
-    overrides = downgraded.get("_downgradeOverrides", {}).get("v2.0.0", {})
-    for k, v in overrides.items():
-        downgraded[k] = v
-        
-    # 2. Resolve redline aliases in ledColor BEFORE deleting the aliases
+
+    # 1. Resolve redline aliases in ledColor BEFORE deleting the aliases.
+    # Exact legacy values from source templates are applied after this generic
+    # downgrade so they remain authoritative.
     if "ledColor" in downgraded and isinstance(downgraded["ledColor"], list):
         new_led_color = []
         for c in downgraded["ledColor"]:
@@ -179,7 +205,7 @@ def format_car_profile(data):
 def process_directory(src_dir, dest_dir):
     import shutil
     written_files = set()
-    compatibility_overrides = load_compatibility_overrides()
+    compatibility_overrides = load_template_compatibility_overrides()
     for root, dirs, files in os.walk(src_dir):
         # Determine the relative path to maintain directory structure
         rel_path = os.path.relpath(root, src_dir)

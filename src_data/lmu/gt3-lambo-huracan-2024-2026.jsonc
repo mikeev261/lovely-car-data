@@ -1,5 +1,6 @@
 {
   "_schemaVersion": "vHH3.0",
+  "carClass": "GT3",
   "ledNumber": 12,
   "redlineBlinkInterval": 0,
   "ledColor": ["#FF0000FF","#FF00FF00","#FF00FF00","#00000000","#FF00FF00","#FF00FF00","#FFFF8000","#FFFF8000","#FFFF0000","#FFFF0000","#00000000","#FFFF0000","#FFFF0000"],
@@ -39,18 +40,6 @@
       "carName": "GT3_Iron Lynx 2024",
       "carId": "GT3_Iron Lynx 2024",
       "fileName": "gt3-iron-lynx-2024.json",
-      "carClass": "GT3"
-    },
-    {
-      "carName": "GT3_Iron Lynx 2026",
-      "carId": "GT3_Iron Lynx 2026_61",
-      "fileName": "gt3-iron-lynx-2026-61.json",
-      "carClass": "GT3"
-    },
-    {
-      "carName": "GT3_Iron Lynx 2026",
-      "carId": "GT3_Iron Lynx 2026_79",
-      "fileName": "gt3-iron-lynx-2026-79.json",
       "carClass": "GT3"
     },
     {

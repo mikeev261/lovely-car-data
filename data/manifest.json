@@ -1911,8 +1911,8 @@
         "path": "lmu/af-corse-2024.json"
       },
       {
-        "carName": "AF Corse GTE",
-        "carId": "AF Corse GTE",
+        "carName": "AF Corse",
+        "carId": "AF Corse",
         "path": "lmu/af-corse-gte.json"
       },
       {
@@ -2306,12 +2306,12 @@
         "path": "lmu/gt3-iron-lynx-2025.json"
       },
       {
-        "carName": "GT3_Iron Lynx 2026",
+        "carName": "Mercedes AMG LMGT3 2026",
         "carId": "GT3_Iron Lynx 2026_61",
         "path": "lmu/gt3-iron-lynx-2026-61.json"
       },
       {
-        "carName": "GT3_Iron Lynx 2026",
+        "carName": "Mercedes AMG LMGT3 2026",
         "carId": "GT3_Iron Lynx 2026_79",
         "path": "lmu/gt3-iron-lynx-2026-79.json"
       },

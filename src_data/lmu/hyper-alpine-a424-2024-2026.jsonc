@@ -4,6 +4,11 @@
   "ledNumber": 10,
   "redlineBlinkInterval": 0,
   "ledColor": ["#FF0000FF","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF"],
+  "_downgradeOverrides": {
+    "v2.0.0": {
+      "ledColor": ["#FFA0A0A0","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF"]
+    }
+  },
   "ledRpm": [
     {
       "R": [8750,7080,7240,7420,7580,7750,7920,8080,8260,8420,8580],

@@ -55,3 +55,30 @@ def test_generator_direction_is_validated(tmp_path):
 
     with pytest.raises(ProfileBuildError, match="unsupported RPM generator direction"):
         build_profiles(source.parent, output)
+
+
+def test_compatibility_metadata_is_not_emitted_to_runtime_profiles(tmp_path):
+    source = tmp_path / "src_data" / "lmu"
+    output = tmp_path / "data"
+    source.mkdir(parents=True)
+    template = {
+        "_schemaVersion": "vHH3.0",
+        "carClass": "TEST",
+        "ledNumber": 1,
+        "redlineBlinkInterval": 0,
+        "ledColor": ["#FFFF0000", "#FF00FF00"],
+        "ledRpm": [{"1": [7000, 6000]}],
+        "_downgradeOverrides": {"v2.0.0": {"ledColor": ["#00000000", "#FF00FF00"]}},
+        "variants": [{
+            "carName": "Car",
+            "carId": "car",
+            "fileName": "car.json",
+            "_downgradeOverrides": {"v2.0.0": {"carClass": "LEGACY"}},
+        }],
+    }
+    (source / "car.jsonc").write_text(json.dumps(template), encoding="utf-8")
+
+    build_profiles(source.parent, output)
+
+    generated = json.loads((output / "lmu" / "car.json").read_text(encoding="utf-8"))
+    assert "_downgradeOverrides" not in generated

@@ -89,6 +89,10 @@ def build_profiles(src_base_dir: str | Path, out_base_dir: str | Path) -> int:
             variants = template.pop("variants", None)
             if not isinstance(variants, list):
                 raise ProfileBuildError(f"{template_path.name}: 'variants' must be an array")
+            # Compatibility metadata belongs to the source template, not the
+            # runtime profile. The downgrade step reads it directly from
+            # src_data when producing the legacy tree.
+            template.pop("_downgradeOverrides", None)
             for variant_index, variant in enumerate(variants):
                 location = f"{template_path.name} variant {variant_index + 1}"
                 if not isinstance(variant, dict):
@@ -105,7 +109,13 @@ def build_profiles(src_base_dir: str | Path, out_base_dir: str | Path) -> int:
                 generated_by[output_name] = location
 
                 profile = copy.deepcopy(template)
-                profile.update({key: copy.deepcopy(value) for key, value in variant.items() if key != "fileName"})
+                profile.update(
+                    {
+                        key: copy.deepcopy(value)
+                        for key, value in variant.items()
+                        if key not in {"fileName", "_downgradeOverrides"}
+                    }
+                )
                 _expand_rpm_generators(profile)
                 output_path = temporary_dir / output_name
                 output_path.write_text(format_json.format_car_profile(profile), encoding="utf-8")

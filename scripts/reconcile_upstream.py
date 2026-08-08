@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate minimal v2.0.0 compatibility overrides from an official checkout."""
+"""Verify generated v2.0.0 compatibility profiles against an official checkout."""
 
 from __future__ import annotations
 
@@ -20,15 +20,28 @@ def load(path: Path) -> dict[str, Any]:
     return value
 
 
-def build_overrides(reference_dir: Path, generated_dir: Path) -> dict[str, Any]:
-    profiles: dict[str, Any] = {}
-    for reference_path in sorted(reference_dir.rglob("*.json")):
-        if reference_path.name in SKIPPED_FILES:
+def profile_paths(root: Path) -> dict[str, Path]:
+    return {
+        path.relative_to(root).as_posix(): path
+        for path in root.rglob("*.json")
+        if path.name not in SKIPPED_FILES
+    }
+
+
+def find_differences(reference_dir: Path, generated_dir: Path) -> dict[str, dict[str, Any]]:
+    reference_paths = profile_paths(reference_dir)
+    generated_paths = profile_paths(generated_dir)
+    differences: dict[str, dict[str, Any]] = {}
+
+    for relative_path in sorted(reference_paths.keys() | generated_paths.keys()):
+        reference_path = reference_paths.get(relative_path)
+        generated_path = generated_paths.get(relative_path)
+        if reference_path is None:
+            differences[relative_path] = {"status": "unexpected generated profile"}
             continue
-        relative = reference_path.relative_to(reference_dir)
-        generated_path = generated_dir / relative
-        if not generated_path.is_file():
-            raise FileNotFoundError(f"Generated profile is missing: {relative.as_posix()}")
+        if generated_path is None:
+            differences[relative_path] = {"status": "missing generated profile"}
+            continue
 
         reference = load(reference_path)
         generated = load(generated_path)
@@ -39,40 +52,40 @@ def build_overrides(reference_dir: Path, generated_dir: Path) -> dict[str, Any]:
         }
         keys_to_remove = sorted(key for key in generated if key not in reference)
         if keys_to_set or keys_to_remove:
-            entry: dict[str, Any] = {}
-            if keys_to_set:
-                entry["set"] = keys_to_set
-            if keys_to_remove:
-                entry["remove"] = keys_to_remove
-            profiles[relative.as_posix()] = entry
+            differences[relative_path] = {
+                "set": keys_to_set,
+                "remove": keys_to_remove,
+            }
 
-    return {
-        "_description": (
-            "Generated compatibility values that preserve official v2.0.0 tuning while "
-            "the primary templates retain vHH3.0 features. Regenerate with scripts/reconcile_upstream.py."
-        ),
-        "profiles": profiles,
-    }
+    return differences
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference_dir", type=Path, help="Official upstream data directory")
-    parser.add_argument("generated_dir", type=Path, help="Freshly downgraded data directory")
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=Path(__file__).parent.parent / "src_data" / "upstream_v2_overrides.json",
-    )
+    parser.add_argument("generated_dir", type=Path, help="Generated compatibility directory")
     args = parser.parse_args()
 
-    document = build_overrides(args.reference_dir, args.generated_dir)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(document, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
-    print(f"Wrote {len(document['profiles'])} compatibility override(s) to {args.output}")
-    return 0
+    differences = find_differences(args.reference_dir, args.generated_dir)
+    if not differences:
+        print("Compatibility profiles match official upstream data.")
+        return 0
+
+    print(f"Found {len(differences)} compatibility difference(s):")
+    for relative_path, difference in differences.items():
+        status = difference.get("status")
+        if status:
+            print(f"- {relative_path}: {status}")
+            continue
+        changed_keys = sorted(difference.get("set", {}))
+        removed_keys = difference.get("remove", [])
+        details = []
+        if changed_keys:
+            details.append(f"different/missing keys: {', '.join(changed_keys)}")
+        if removed_keys:
+            details.append(f"unexpected keys: {', '.join(removed_keys)}")
+        print(f"- {relative_path}: {'; '.join(details)}")
+    return 1
 
 
 if __name__ == "__main__":
