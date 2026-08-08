@@ -21,6 +21,11 @@
   ],
   "variants": [
     {
+      "carName": "Peugeot 9x8",
+      "carId": "Peugeot 9x8",
+      "fileName": "peugeot-9x8.json"
+    },
+    {
       "carName": "Hyper_9x8 Wing Custom Team 2025",
       "carId": "Hyper_9x8 Wing Custom Team 2025",
       "fileName": "hyper-9x8-wing-custom-team-2025.json"

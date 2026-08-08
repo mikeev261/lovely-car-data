@@ -1242,6 +1242,81 @@
     ],
     "f12025": [
       {
+        "carName": "Mercedes",
+        "carId": "220",
+        "path": "f12025/220.json"
+      },
+      {
+        "carName": "Ferrari",
+        "carId": "201",
+        "path": "f12025/221.json"
+      },
+      {
+        "carName": "Red Bull Racing",
+        "carId": "222",
+        "path": "f12025/222.json"
+      },
+      {
+        "carName": "Williams",
+        "carId": "223",
+        "path": "f12025/223.json"
+      },
+      {
+        "carName": "Aston Martin",
+        "carId": "224",
+        "path": "f12025/224.json"
+      },
+      {
+        "carName": "Alpine",
+        "carId": "225",
+        "path": "f12025/225.json"
+      },
+      {
+        "carName": "VCARB",
+        "carId": "226",
+        "path": "f12025/226.json"
+      },
+      {
+        "carName": "Haas",
+        "carId": "227",
+        "path": "f12025/227.json"
+      },
+      {
+        "carName": "McLaren",
+        "carId": "228",
+        "path": "f12025/228.json"
+      },
+      {
+        "carName": "Audi",
+        "carId": "229",
+        "path": "f12025/229.json"
+      },
+      {
+        "carName": "Cadillac",
+        "carId": "230",
+        "path": "f12025/230.json"
+      },
+      {
+        "carName": "F1 MyTeam 26",
+        "carId": "231",
+        "path": "f12025/231.json"
+      },
+      {
+        "carName": "F1 World 26",
+        "carId": "232",
+        "path": "f12025/232.json"
+      },
+      {
+        "carName": "F1 World 26",
+        "carId": "488",
+        "path": "f12025/488.json"
+      },
+      {
+        "carName": "F1 MyTeam 26",
+        "carId": "65535",
+        "path": "f12025/65535.json"
+      },
+      {
         "carName": "AIX Racing 24",
         "carId": "AIX Racing 24",
         "path": "f12025/aix-racing-24.json"
@@ -1250,6 +1325,11 @@
         "carName": "Alpha Tauri",
         "carId": "Alpha Tauri",
         "path": "f12025/alpha-tauri.json"
+      },
+      {
+        "carName": "Alpine",
+        "carId": "Alpine ‘26",
+        "path": "f12025/alpine-26.json"
       },
       {
         "carName": "Alpine",
@@ -1263,8 +1343,23 @@
       },
       {
         "carName": "Aston Martin",
+        "carId": "Aston Martin ‘26",
+        "path": "f12025/aston-martin-26.json"
+      },
+      {
+        "carName": "Aston Martin",
         "carId": "Aston Martin",
         "path": "f12025/aston-martin.json"
+      },
+      {
+        "carName": "Audi",
+        "carId": "Audi ‘26",
+        "path": "f12025/audi-26.json"
+      },
+      {
+        "carName": "Cadillac",
+        "carId": "Cadillac ‘26",
+        "path": "f12025/cadillac-26.json"
       },
       {
         "carName": "Campos Racing 24",
@@ -1288,8 +1383,18 @@
       },
       {
         "carName": "Ferrari",
+        "carId": "Ferrari ‘26",
+        "path": "f12025/ferrari-26.json"
+      },
+      {
+        "carName": "Ferrari",
         "carId": "Ferrari",
         "path": "f12025/ferrari.json"
+      },
+      {
+        "carName": "Haas",
+        "carId": "Haas ‘26",
+        "path": "f12025/haas-26.json"
       },
       {
         "carName": "Haas",
@@ -1307,9 +1412,19 @@
         "path": "f12025/invicta-24.json"
       },
       {
+        "carName": "McLaren ‘26",
+        "carId": "McLaren ‘26",
+        "path": "f12025/mclaren-26.json"
+      },
+      {
         "carName": "McLaren",
         "carId": "McLaren",
         "path": "f12025/mclaren.json"
+      },
+      {
+        "carName": "Mercedes",
+        "carId": "Mercedes ‘26",
+        "path": "f12025/mercedes-26.json"
       },
       {
         "carName": "Mercedes",
@@ -1327,9 +1442,19 @@
         "path": "f12025/prema-racing-24.json"
       },
       {
+        "carName": "VCARB",
+        "carId": "RB ‘26",
+        "path": "f12025/rb-26.json"
+      },
+      {
         "carName": "RB",
         "carId": "RB",
         "path": "f12025/rb.json"
+      },
+      {
+        "carName": "Red Bull Racing",
+        "carId": "Red Bull Racing ‘26",
+        "path": "f12025/red-bull-racing-26.json"
       },
       {
         "carName": "Red Bull Racing",
@@ -1355,6 +1480,11 @@
         "carName": "Van Amersfoort Racing 24",
         "carId": "Van Amersfoort Racing 24",
         "path": "f12025/van-amersfoort-racing-24.json"
+      },
+      {
+        "carName": "Williams",
+        "carId": "Williams ‘26",
+        "path": "f12025/williams-26.json"
       },
       {
         "carName": "Williams",
@@ -1412,6 +1542,11 @@
         "carName": "BMW M2 CSR",
         "carId": "bmwm2csr",
         "path": "iracing/bmwm2csr.json"
+      },
+      {
+        "carName": "BMW M2 G87",
+        "carId": "bmwm2g87",
+        "path": "iracing/bmwm2g87.json"
       },
       {
         "carName": "BMW M4 EVO GT4",
@@ -1484,6 +1619,11 @@
         "path": "iracing/dallarap217.json"
       },
       {
+        "carName": "EURO NASCAR V8GP",
+        "carId": "euronascar",
+        "path": "iracing/euronascar.json"
+      },
+      {
         "carName": "Ferrari 296 Challenge",
         "carId": "ferrari296challenge",
         "path": "iracing/ferrari296challenge.json"
@@ -1532,6 +1672,21 @@
         "carName": "Formula Renault 3.5",
         "carId": "formularenault35",
         "path": "iracing/formularenault35.json"
+      },
+      {
+        "carName": "Formula Vee - Cutlass",
+        "carId": "formulavee formulavee2",
+        "path": "iracing/formulavee-formulavee2.json"
+      },
+      {
+        "carName": "Formula Vee - Conqueror",
+        "carId": "formulavee formulavee3",
+        "path": "iracing/formulavee-formulavee3.json"
+      },
+      {
+        "carName": "Formula Vee - Classic",
+        "carId": "formulavee",
+        "path": "iracing/formulavee.json"
       },
       {
         "carName": "Honda Civic Type R",
@@ -1604,46 +1759,6 @@
         "path": "iracing/mx5-mx52016.json"
       },
       {
-        "carName": "NASCAR Chevrolet Camaro Next Gen",
-        "carId": "nascar-chevrolet-camaro-nextgen",
-        "path": "iracing/nascar-chevrolet-camaro-nextgen.json"
-      },
-      {
-        "carName": "Gen 4 Chevrolet Monte Carlo - 2003",
-        "carId": "nascar-chevrolet-montecarlo-gen4-2003",
-        "path": "iracing/nascar-chevrolet-montecarlo-gen4-2003.json"
-      },
-      {
-        "carName": "NASCAR Ford Mustang Next Gen",
-        "carId": "nascar-ford-mustang-nextgen",
-        "path": "iracing/nascar-ford-mustang-nextgen.json"
-      },
-      {
-        "carName": "Gen 4 Ford Taurus - 2003",
-        "carId": "nascar-ford-taurus-gen4-2003",
-        "path": "iracing/nascar-ford-taurus-gen4-2003.json"
-      },
-      {
-        "carName": "NASCAR O'Reilly Chevrolet Camaro",
-        "carId": "nascar-oreilly-chevrolet-camaro",
-        "path": "iracing/nascar-oreilly-chevrolet-camaro.json"
-      },
-      {
-        "carName": "NASCAR O'Reilly Ford Mustang",
-        "carId": "nascar-oreilly-ford-mustang",
-        "path": "iracing/nascar-oreilly-ford-mustang.json"
-      },
-      {
-        "carName": "NASCAR O'Reilly Toyota Supra",
-        "carId": "nascar-oreilly-toyota-supra",
-        "path": "iracing/nascar-oreilly-toyota-supra.json"
-      },
-      {
-        "carName": "NASCAR Toyota Camry Next Gen",
-        "carId": "nascar-toyota-camry-nextgen",
-        "path": "iracing/nascar-toyota-camry-nextgen.json"
-      },
-      {
         "carName": "Porsche 718 GT4",
         "carId": "porsche718gt4",
         "path": "iracing/porsche718gt4.json"
@@ -1704,6 +1819,46 @@
         "path": "iracing/specracer.json"
       },
       {
+        "carName": "NASCAR Cup Next Gen Chevrolet Camaro ZL1",
+        "carId": "stockcars chevycamarozl12022",
+        "path": "iracing/stockcars-chevycamarozl12022.json"
+      },
+      {
+        "carName": "NASCAR Gen 4 Chevrolet Monte Carlo (2003)",
+        "carId": "stockcars chevymontecarlo03",
+        "path": "iracing/stockcars-chevymontecarlo03.json"
+      },
+      {
+        "carName": "NASCAR Cup Next Gen Ford Mustang Dark Horse",
+        "carId": "stockcars fordmustang2022",
+        "path": "iracing/stockcars-fordmustang2022.json"
+      },
+      {
+        "carName": "NASCAR Gen 4 Ford Taurus (2003)",
+        "carId": "stockcars fordtaurus03",
+        "path": "iracing/stockcars-fordtaurus03.json"
+      },
+      {
+        "carName": "NASCAR Cup Next Gen Toyota Camry",
+        "carId": "stockcars toyotacamry2022",
+        "path": "iracing/stockcars-toyotacamry2022.json"
+      },
+      {
+        "carName": "NASCAR O'Reilly Chevrolet Camaro",
+        "carId": "stockcars2 camaro2019",
+        "path": "iracing/stockcars2-camaro2019.json"
+      },
+      {
+        "carName": "NASCAR O'Reilly Ford Mustang",
+        "carId": "stockcars2 mustang2019",
+        "path": "iracing/stockcars2-mustang2019.json"
+      },
+      {
+        "carName": "NASCAR O'Reilly Toyota Supra",
+        "carId": "stockcars2 supra2019",
+        "path": "iracing/stockcars2-supra2019.json"
+      },
+      {
         "carName": "Chevrolet Camaro Gen3 Supercar",
         "carId": "supercars chevycamarogen3",
         "path": "iracing/supercars-chevycamarogen3.json"
@@ -1746,13 +1901,18 @@
         "path": "lmu/action-express-racing.json"
       },
       {
+        "carName": "ADESS AD25 LMP3",
+        "carId": "ADESS AD25 LMP3",
+        "path": "lmu/adess-ad25-lmp3.json"
+      },
+      {
         "carName": "AF Corse 2024",
         "carId": "AF Corse 2024",
         "path": "lmu/af-corse-2024.json"
       },
       {
-        "carName": "AF Corse GTE",
-        "carId": "AF Corse GTE",
+        "carName": "AF Corse",
+        "carId": "AF Corse",
         "path": "lmu/af-corse-gte.json"
       },
       {
@@ -1769,6 +1929,11 @@
         "carName": "Algarve Pro Racing",
         "carId": "Algarve Pro Racing",
         "path": "lmu/algarve-pro-racing.json"
+      },
+      {
+        "carName": "Alpine A424",
+        "carId": "Alpine A424",
+        "path": "lmu/alpine-a424.json"
       },
       {
         "carName": "Alpine Elf Team 2024",
@@ -1791,9 +1956,34 @@
         "path": "lmu/ao-by-tf-2024.json"
       },
       {
+        "carName": "Aston Martin Valkyrie LMH",
+        "carId": "Aston Martin Valkyrie LMH",
+        "path": "lmu/aston-martin-valkyrie-lmh.json"
+      },
+      {
+        "carName": "Aston Martin Vantage AMR LMGT",
+        "carId": "Aston Martin Vantage AMR LMGT",
+        "path": "lmu/aston-martin-vantage-amr-lmgt.json"
+      },
+      {
+        "carName": "Aston Martin Vantage AMR",
+        "carId": "Aston Martin Vantage AMR",
+        "path": "lmu/aston-martin-vantage-amr.json"
+      },
+      {
+        "carName": "BMW M Hybrid V8",
+        "carId": "BMW M Hybrid V8",
+        "path": "lmu/bmw-m-hybrid-v8.json"
+      },
+      {
         "carName": "BMW M Team WRT 2024",
         "carId": "BMW M Team WRT 2024",
         "path": "lmu/bmw-m-team-wrt-2024.json"
+      },
+      {
+        "carName": "BMW M4 LMGT3",
+        "carId": "BMW M4 LMGT3",
+        "path": "lmu/bmw-m4-lmgt3.json"
       },
       {
         "carName": "Cadillac Racing 2024",
@@ -1806,6 +1996,16 @@
         "path": "lmu/cadillac-racing.json"
       },
       {
+        "carName": "Cadillac V-Series.R",
+        "carId": "Cadillac V-Series.R",
+        "path": "lmu/cadillac-v-series-r.json"
+      },
+      {
+        "carName": "Chevrolet Corvette Z06 LMGT3.",
+        "carId": "Chevrolet Corvette Z06 LMGT3.",
+        "path": "lmu/chevrolet-corvette-z06-lmgt3.json"
+      },
+      {
         "carName": "Cool Racing 2024",
         "carId": "Cool Racing 2024",
         "path": "lmu/cool-racing-2024.json"
@@ -1814,6 +2014,11 @@
         "carName": "Cool Racing",
         "carId": "Cool Racing",
         "path": "lmu/cool-racing.json"
+      },
+      {
+        "carName": "Corvette C8.R GTE",
+        "carId": "Corvette C8.R GTE",
+        "path": "lmu/corvette-c8-r-gte.json"
       },
       {
         "carName": "Corvette Racing",
@@ -1846,6 +2051,11 @@
         "path": "lmu/dkr-engineering.json"
       },
       {
+        "carName": "Duqueine D09 P3",
+        "carId": "Duqueine D09 P3",
+        "path": "lmu/duqueine-d09-p3.json"
+      },
+      {
         "carName": "Duqueine Team 2024",
         "carId": "Duqueine Team 2024",
         "path": "lmu/duqueine-team-2024.json"
@@ -1854,6 +2064,21 @@
         "carName": "Duqueine Team",
         "carId": "Duqueine Team",
         "path": "lmu/duqueine-team.json"
+      },
+      {
+        "carName": "Ferrari 296 LMGT3 Evo",
+        "carId": "Ferrari 296 LMGT3 Evo",
+        "path": "lmu/ferrari-296-lmgt3-evo.json"
+      },
+      {
+        "carName": "Ferrari 488 GTE EVO",
+        "carId": "Ferrari 488 GTE EVO",
+        "path": "lmu/ferrari-488-gte-evo.json"
+      },
+      {
+        "carName": "Ferrari 499P",
+        "carId": "Ferrari 499P",
+        "path": "lmu/ferrari-499p.json"
       },
       {
         "carName": "Ferrari AF Corse 2024",
@@ -1871,9 +2096,29 @@
         "path": "lmu/floyd-vanwall-racing-team.json"
       },
       {
+        "carName": "Ford Mustang LMGT3",
+        "carId": "Ford Mustang LMGT3",
+        "path": "lmu/ford-mustang-lmgt3.json"
+      },
+      {
+        "carName": "Genesis GMR001",
+        "carId": "Genesis GMR001",
+        "path": "lmu/genesis-gmr001.json"
+      },
+      {
+        "carName": "Ginetta G61-LT-P325 Evo",
+        "carId": "Ginetta G61-LT-P325 Evo",
+        "path": "lmu/ginetta-g61-lt-p325-evo.json"
+      },
+      {
         "carName": "Glickenhaus Racing",
         "carId": "Glickenhaus Racing",
         "path": "lmu/glickenhaus-racing.json"
+      },
+      {
+        "carName": "Glickenhaus SCG007",
+        "carId": "Glickenhaus SCG007",
+        "path": "lmu/glickenhaus-scg007.json"
       },
       {
         "carName": "GMB Motorsport",
@@ -2061,12 +2306,12 @@
         "path": "lmu/gt3-iron-lynx-2025.json"
       },
       {
-        "carName": "GT3_Iron Lynx 2026",
+        "carName": "Mercedes AMG LMGT3 2026",
         "carId": "GT3_Iron Lynx 2026_61",
         "path": "lmu/gt3-iron-lynx-2026-61.json"
       },
       {
-        "carName": "GT3_Iron Lynx 2026",
+        "carName": "Mercedes AMG LMGT3 2026",
         "carId": "GT3_Iron Lynx 2026_79",
         "path": "lmu/gt3-iron-lynx-2026-79.json"
       },
@@ -2666,11 +2911,6 @@
         "path": "lmu/hyper-toyota-gr010-custom-team-2025.json"
       },
       {
-        "carName": "Toyota Gazoo Racing 2026",
-        "carId": "Hyper_Toyota GR010 Custom Team 2026_397",
-        "path": "lmu/hyper-toyota-gr010-custom-team-2026-397.json"
-      },
-      {
         "carName": "Hyper_Toyota Racing 2026",
         "carId": "Hyper_Toyota Racing 2026_7",
         "path": "lmu/hyper-toyota-racing-2026-7.json"
@@ -2679,6 +2919,11 @@
         "carName": "Hyper_Toyota Racing 2026",
         "carId": "Hyper_Toyota Racing 2026_8",
         "path": "lmu/hyper-toyota-racing-2026-8.json"
+      },
+      {
+        "carName": "Toyota Gazoo Racing 2026",
+        "carId": "Hyper_Toyota TR010 Custom Team 2026_397",
+        "path": "lmu/hyper-toyota-tr010-custom-team-2026-397.json"
       },
       {
         "carName": "Hyper_Vanwall Custom Team 2023",
@@ -2741,6 +2986,11 @@
         "path": "lmu/iron-lynx.json"
       },
       {
+        "carName": "Isotta Fraschini TIPO6",
+        "carId": "Isotta Fraschini TIPO6",
+        "path": "lmu/isotta-fraschini-tipo6.json"
+      },
+      {
         "carName": "Isotta TIPO6 2024",
         "carId": "Isotta TIPO6 2024",
         "path": "lmu/isotta-tipo6-2024.json"
@@ -2771,9 +3021,29 @@
         "path": "lmu/kessel-racing.json"
       },
       {
+        "carName": "Lamborghini Huracan LMGT3 Evo",
+        "carId": "Lamborghini Huracan LMGT3 Evo",
+        "path": "lmu/lamborghini-huracan-lmgt3-evo.json"
+      },
+      {
         "carName": "Lamborghini Iron Lynx 2024",
         "carId": "Lamborghini Iron Lynx 2024",
         "path": "lmu/lamborghini-iron-lynx-2024.json"
+      },
+      {
+        "carName": "Lamborghini SC63",
+        "carId": "Lamborghini SC63",
+        "path": "lmu/lamborghini-sc63.json"
+      },
+      {
+        "carName": "Lexus RCF LMGT3",
+        "carId": "Lexus RCF LMGT3",
+        "path": "lmu/lexus-rcf-lmgt3.json"
+      },
+      {
+        "carName": "Ligier JS P325",
+        "carId": "Ligier JS P325",
+        "path": "lmu/ligier-js-p325.json"
       },
       {
         "carName": "LMP2_AF Corse 2024",
@@ -3081,6 +3351,16 @@
         "path": "lmu/lmp3-wtm-by-rinaldi-racing-2025-12.json"
       },
       {
+        "carName": "McLaren 720S LMGT3 Evo",
+        "carId": "McLaren 720S LMGT3 Evo",
+        "path": "lmu/mclaren-720s-lmgt3-evo.json"
+      },
+      {
+        "carName": "Mercedes-AMG LMGT3",
+        "carId": "Mercedes-AMG LMGT3",
+        "path": "lmu/mercedes-amg-lmgt3.json"
+      },
+      {
         "carName": "Nielsen Racing 2024",
         "carId": "Nielsen Racing 2024",
         "path": "lmu/nielsen-racing-2024.json"
@@ -3096,6 +3376,16 @@
         "path": "lmu/northwest-amr.json"
       },
       {
+        "carName": "Oreca 07 ELMS",
+        "carId": "Oreca 07 ELMS",
+        "path": "lmu/oreca-07-elms.json"
+      },
+      {
+        "carName": "Oreca 07",
+        "carId": "Oreca 07",
+        "path": "lmu/oreca-07.json"
+      },
+      {
         "carName": "ORT by TF",
         "carId": "ORT by TF",
         "path": "lmu/ort-by-tf.json"
@@ -3109,6 +3399,11 @@
         "carName": "Panis Racing",
         "carId": "Panis Racing",
         "path": "lmu/panis-racing.json"
+      },
+      {
+        "carName": "Peugeot 9x8",
+        "carId": "Peugeot 9x8",
+        "path": "lmu/peugeot-9x8.json"
       },
       {
         "carName": "Peugeot Sport 2024",
@@ -3129,6 +3424,21 @@
         "carName": "Peugeot TotalEnergies",
         "carId": "Peugeot TotalEnergies",
         "path": "lmu/peugeot-totalenergies.json"
+      },
+      {
+        "carName": "Porsche 911 GT3 R LMGT3",
+        "carId": "Porsche 911 GT3 R LMGT3",
+        "path": "lmu/porsche-911-gt3-r-lmgt3.json"
+      },
+      {
+        "carName": "Porsche 911 RSR-19",
+        "carId": "Porsche 911 RSR-19",
+        "path": "lmu/porsche-911-rsr-19.json"
+      },
+      {
+        "carName": "Porsche 963",
+        "carId": "Porsche 963",
+        "path": "lmu/porsche-963.json"
       },
       {
         "carName": "Porsche Penske Motorsport 2024",
@@ -3226,6 +3536,16 @@
         "path": "lmu/toyota-gazoo-racing.json"
       },
       {
+        "carName": "Toyota GR010",
+        "carId": "Toyota GR010",
+        "path": "lmu/toyota-gr010.json"
+      },
+      {
+        "carName": "Toyota TR010",
+        "carId": "Toyota TR010",
+        "path": "lmu/toyota-tr010.json"
+      },
+      {
         "carName": "United Autosports 2024",
         "carId": "United Autosports 2024",
         "path": "lmu/united-autosports-2024.json"
@@ -3239,6 +3559,11 @@
         "carName": "United Autosports",
         "carId": "United Autosports",
         "path": "lmu/united-autosports.json"
+      },
+      {
+        "carName": "Vanwall 680",
+        "carId": "Vanwall 680",
+        "path": "lmu/vanwall-680.json"
       },
       {
         "carName": "Vector Sport 2024",
@@ -3280,6 +3605,5 @@
         "path": "rrre/11320-honda-civic-tcr.json"
       }
     ]
-  },
-  "_schemaVersion": "v2.0.0"
+  }
 }

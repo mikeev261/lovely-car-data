@@ -18,6 +18,11 @@
   ],
   "variants": [
     {
+      "carName": "Mercedes-AMG LMGT3",
+      "carId": "Mercedes-AMG LMGT3",
+      "fileName": "mercedes-amg-lmgt3.json"
+    },
+    {
       "carName": "Mercedes AMG LMGT3",
       "carId": "GT3_Iron Lynx 2025",
       "fileName": "gt3-iron-lynx-2025.json"

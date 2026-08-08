@@ -1,6 +1,29 @@
 import os
 import json
 import re
+from pathlib import Path
+
+
+def load_compatibility_overrides():
+    overrides_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "src_data",
+        "upstream_v2_overrides.json",
+    )
+    if not os.path.isfile(overrides_path):
+        return {}
+    with open(overrides_path, "r", encoding="utf-8") as handle:
+        document = json.load(handle)
+    return document.get("profiles", {})
+
+
+def apply_compatibility_override(data, override):
+    result = dict(data)
+    for key in override.get("remove", []):
+        result.pop(key, None)
+    for key, value in override.get("set", {}).items():
+        result[key] = value
+    return result
 
 def load_jsonc(filepath):
     with open(filepath, 'r', encoding='utf-8') as f:
@@ -108,7 +131,7 @@ def downgrade_car_profile(data, base_data=None):
                             gear_obj[gear] = [rpms[0]] + rpms[-num_base_colors:]
 
     # 7. Enforce original key order
-    original_key_order = ["carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
+    original_key_order = ["_schemaVersion", "carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
     final_ordered = {}
     for k in original_key_order:
         if k in downgraded:
@@ -121,7 +144,7 @@ def downgrade_car_profile(data, base_data=None):
 
 def format_car_profile(data):
     # Enforce original key order
-    original_key_order = ["carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
+    original_key_order = ["_schemaVersion", "carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
     ordered_data = {}
     for k in original_key_order:
         if k in data:
@@ -154,6 +177,9 @@ def format_car_profile(data):
     return json_str + "\n"
 
 def process_directory(src_dir, dest_dir):
+    import shutil
+    written_files = set()
+    compatibility_overrides = load_compatibility_overrides()
     for root, dirs, files in os.walk(src_dir):
         # Determine the relative path to maintain directory structure
         rel_path = os.path.relpath(root, src_dir)
@@ -169,12 +195,48 @@ def process_directory(src_dir, dest_dir):
             
             try:
                 data = load_jsonc(src_path)
-                downgraded = downgrade_car_profile(data)
-                json_str = format_car_profile(downgraded)
-                with open(dest_path, 'w', encoding='utf-8') as f:
-                    f.write(json_str)
+                relative_path = os.path.relpath(src_path, src_dir).replace(os.sep, "/")
+                compatibility_override = compatibility_overrides.get(relative_path)
+                # Profiles that are already legacy-compatible should remain byte-for-byte
+                # identical to upstream. Only extended profiles need transformation.
+                if data.get("_schemaVersion", "v2.0.0") == "vHH3.0" or compatibility_override:
+                    downgraded = (
+                        downgrade_car_profile(data)
+                        if data.get("_schemaVersion", "v2.0.0") == "vHH3.0"
+                        else dict(data)
+                    )
+                    downgraded["_schemaVersion"] = "v2.0.0"
+                    if compatibility_override:
+                        downgraded = apply_compatibility_override(downgraded, compatibility_override)
+                    json_str = format_car_profile(downgraded)
+                    with open(dest_path, 'w', encoding='utf-8') as f:
+                        f.write(json_str)
+                else:
+                    shutil.copyfile(src_path, dest_path)
+                written_files.add(os.path.normcase(os.path.abspath(dest_path)))
             except Exception as e:
                 print(f"Error processing {filename}: {e}")
+
+    # Keep the compatibility tree an exact mirror. Previous versions left renamed
+    # and deleted profiles behind, allowing ghost cars into deployments.
+    if os.path.isdir(dest_dir):
+        for root, dirs, files in os.walk(dest_dir, topdown=False):
+            for filename in files:
+                if not filename.endswith('.json'):
+                    continue
+                path = os.path.normcase(os.path.abspath(os.path.join(root, filename)))
+                if path not in written_files:
+                    os.remove(path)
+            for dirname in dirs:
+                directory = os.path.join(root, dirname)
+                if not os.listdir(directory):
+                    os.rmdir(directory)
+
+    # Manifest metadata must reflect compatibility overrides as well as filenames.
+    # Rebuild it from the completed destination tree instead of copying the custom
+    # manifest produced before downgrade.
+    import generate_manifest
+    generate_manifest.generate_manifest(Path(dest_dir))
 
 if __name__ == "__main__":
     import sys

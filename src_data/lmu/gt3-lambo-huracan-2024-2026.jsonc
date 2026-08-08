@@ -19,6 +19,11 @@
   ],
   "variants": [
     {
+      "carName": "Lamborghini Huracan LMGT3 Evo",
+      "carId": "Lamborghini Huracan LMGT3 Evo",
+      "fileName": "lamborghini-huracan-lmgt3-evo.json"
+    },
+    {
       "carName": "GT3_Huracan Custom Team 2024",
       "carId": "GT3_Huracan Custom Team 2024",
       "fileName": "gt3-huracan-custom-team-2024.json",
