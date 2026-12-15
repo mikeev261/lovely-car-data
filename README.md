@@ -146,6 +146,10 @@ The `src_data` files use the same schema as above, but with the addition of a `v
 ### Build Scripts
 
 - **`python scripts/build_profiles.py`**: Compiles all `.jsonc` templates in `src_data/` into standard `.json` files in `data/`, expanding variants and stripping comments.
+- **`python scripts/validate_schema.py data/lmu`**: Validates generated v2.0.0 and vHH3.0 profiles, including extended redline aliases, ranges, status LEDs, and duplicate JSON keys.
+- **`python scripts/downgrade_schema.py data down_data`**: Produces a clean v2.0.0 compatibility mirror and removes stale profiles.
+- **`python scripts/validate_legacy_schema.py down_data`**: Fails if any extended-schema feature leaks into compatibility output.
+- **`python scripts/reconcile_upstream.py <official-data> down_data`**: Verifies that generated v2.0.0 profiles match official upstream data. Compatibility exceptions live beside the relevant templates in `_downgradeOverrides`; the command reports drift but never creates a second source of truth.
 - **`python scripts/rpm_shadow.py`**: A helper tool to calculate and append relative RPM percentage shadow tables as comments to the source `.jsonc` files. This helps in verifying RPM scaling.
   - `--add`: Add shadow tables where missing.
   - `--refresh`: Recalculate all shadow tables.

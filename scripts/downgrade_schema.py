@@ -1,6 +1,58 @@
 import os
 import json
 import re
+from pathlib import Path
+
+
+def get_v2_override(container):
+    overrides = container.get("_downgradeOverrides", {})
+    if not isinstance(overrides, dict):
+        return {}
+    values = overrides.get("v2.0.0", {})
+    return values if isinstance(values, dict) else {}
+
+
+def load_template_compatibility_overrides(templates_root=None):
+    if templates_root is None:
+        project_root = Path(__file__).resolve().parent.parent
+        templates_root = project_root / "src_data"
+    else:
+        templates_root = Path(templates_root)
+    profiles = {}
+    for template_path in sorted(templates_root.rglob("*.jsonc")):
+        template = load_jsonc(template_path)
+        variants = template.get("variants", [])
+        if not isinstance(variants, list):
+            continue
+
+        base_values = get_v2_override(template)
+        relative_dir = template_path.parent.relative_to(templates_root).as_posix()
+        for variant in variants:
+            if not isinstance(variant, dict):
+                continue
+            filename = variant.get("fileName")
+            if not isinstance(filename, str):
+                continue
+
+            values = dict(base_values)
+            values.update(get_v2_override(variant))
+            if not values:
+                continue
+
+            relative_path = f"{relative_dir}/{filename}"
+            if relative_path in profiles:
+                raise ValueError(f"Duplicate compatibility override for {relative_path}")
+            profiles[relative_path] = {"set": values}
+    return profiles
+
+
+def apply_compatibility_override(data, override):
+    result = dict(data)
+    for key in override.get("remove", []):
+        result.pop(key, None)
+    for key, value in override.get("set", {}).items():
+        result[key] = value
+    return result
 
 def load_jsonc(filepath):
     with open(filepath, 'r', encoding='utf-8') as f:
@@ -11,13 +63,10 @@ def load_jsonc(filepath):
 
 def downgrade_car_profile(data, base_data=None):
     downgraded = dict(data)
-    
-    # 1. Apply explicit _downgradeOverrides for v2.0.0
-    overrides = downgraded.get("_downgradeOverrides", {}).get("v2.0.0", {})
-    for k, v in overrides.items():
-        downgraded[k] = v
-        
-    # 2. Resolve redline aliases in ledColor BEFORE deleting the aliases
+
+    # 1. Resolve redline aliases in ledColor BEFORE deleting the aliases.
+    # Exact legacy values from source templates are applied after this generic
+    # downgrade so they remain authoritative.
     if "ledColor" in downgraded and isinstance(downgraded["ledColor"], list):
         new_led_color = []
         for c in downgraded["ledColor"]:
@@ -108,7 +157,7 @@ def downgrade_car_profile(data, base_data=None):
                             gear_obj[gear] = [rpms[0]] + rpms[-num_base_colors:]
 
     # 7. Enforce original key order
-    original_key_order = ["carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
+    original_key_order = ["_schemaVersion", "carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
     final_ordered = {}
     for k in original_key_order:
         if k in downgraded:
@@ -121,7 +170,7 @@ def downgrade_car_profile(data, base_data=None):
 
 def format_car_profile(data):
     # Enforce original key order
-    original_key_order = ["carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
+    original_key_order = ["_schemaVersion", "carName", "carId", "carClass", "ledNumber", "redlineBlinkInterval", "ledColor", "ledRpm"]
     ordered_data = {}
     for k in original_key_order:
         if k in data:
@@ -153,7 +202,13 @@ def format_car_profile(data):
     json_str = re.sub(r'(^|\n)(\s*)"([RN1-9])":\s*\[([^\]]*)\]', lambda m: compress_rpm(m), json_str)
     return json_str + "\n"
 
-def process_directory(src_dir, dest_dir):
+def process_directory(src_dir, dest_dir, templates_root=None):
+    import shutil
+    import sys
+
+    written_files = set()
+    errors = []
+    compatibility_overrides = load_template_compatibility_overrides(templates_root)
     for root, dirs, files in os.walk(src_dir):
         # Determine the relative path to maintain directory structure
         rel_path = os.path.relpath(root, src_dir)
@@ -166,19 +221,67 @@ def process_directory(src_dir, dest_dir):
                 continue
             src_path = os.path.join(root, filename)
             dest_path = os.path.join(current_dest_dir, filename)
+            relative_path = os.path.relpath(src_path, src_dir).replace(os.sep, "/")
             
             try:
                 data = load_jsonc(src_path)
-                downgraded = downgrade_car_profile(data)
-                json_str = format_car_profile(downgraded)
-                with open(dest_path, 'w', encoding='utf-8') as f:
-                    f.write(json_str)
+                compatibility_override = compatibility_overrides.get(relative_path)
+                # Profiles that are already legacy-compatible should remain byte-for-byte
+                # identical to upstream. Only extended profiles need transformation.
+                if data.get("_schemaVersion", "v2.0.0") == "vHH3.0" or compatibility_override:
+                    downgraded = (
+                        downgrade_car_profile(data)
+                        if data.get("_schemaVersion", "v2.0.0") == "vHH3.0"
+                        else dict(data)
+                    )
+                    downgraded["_schemaVersion"] = "v2.0.0"
+                    if compatibility_override:
+                        downgraded = apply_compatibility_override(downgraded, compatibility_override)
+                    json_str = format_car_profile(downgraded)
+                    with open(dest_path, 'w', encoding='utf-8') as f:
+                        f.write(json_str)
+                else:
+                    shutil.copyfile(src_path, dest_path)
+                written_files.add(os.path.normcase(os.path.abspath(dest_path)))
             except Exception as e:
-                print(f"Error processing {filename}: {e}")
+                message = f"{relative_path}: {e}"
+                errors.append(message)
+                print(f"Error processing {message}", file=sys.stderr)
+
+    if errors:
+        details = "\n".join(f"- {err}" for err in errors)
+        raise RuntimeError(
+            f"Aborted compatibility downgrade due to {len(errors)} error(s):\n{details}"
+        )
+
+    # Keep the compatibility tree an exact mirror. Previous versions left renamed
+    # and deleted profiles behind, allowing ghost cars into deployments.
+    if os.path.isdir(dest_dir):
+        for root, dirs, files in os.walk(dest_dir, topdown=False):
+            for filename in files:
+                if not filename.endswith('.json'):
+                    continue
+                path = os.path.normcase(os.path.abspath(os.path.join(root, filename)))
+                if path not in written_files:
+                    os.remove(path)
+            for dirname in dirs:
+                directory = os.path.join(root, dirname)
+                if not os.listdir(directory):
+                    os.rmdir(directory)
+
+    # Manifest metadata must reflect compatibility overrides as well as filenames.
+    # Rebuild it from the completed destination tree instead of copying the custom
+    # manifest produced before downgrade.
+    import generate_manifest
+    generate_manifest.generate_manifest(Path(dest_dir))
 
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 3:
         print("Usage: python downgrade_schema.py <src_dir> <dest_dir>")
         sys.exit(1)
-    process_directory(sys.argv[1], sys.argv[2])
+    try:
+        process_directory(sys.argv[1], sys.argv[2])
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        sys.exit(1)

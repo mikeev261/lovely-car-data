@@ -5,6 +5,11 @@
   "redlineBlinkInterval": 100,
   "redline1": ["#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FFFFFF00","#FFFFFF00","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF"],
   "ledColor": ["redline1","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FFFFFF00","#FFFFFF00","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF"],
+  "_downgradeOverrides": {
+    "v2.0.0": {
+      "ledColor": ["#00000000","#FF00FF00","#FF00FF00","#FF00FF00","#FF00FF00","#FFFFFF00","#FFFFFF00","#FF0000FF","#FF0000FF","#FF0000FF","#FF0000FF"]
+    }
+  },
   "ledRpm": [
     {
       "R": [8150,7320,7375,7525,7675,7825,7825,7975,7975,7975,7975],
@@ -20,6 +25,11 @@
     }
   ],
   "variants": [
+    {
+      "carName": "Peugeot 9x8",
+      "carId": "Peugeot 9x8",
+      "fileName": "peugeot-9x8.json"
+    },
     {
       "carName": "Hyper_9x8 Wing Custom Team 2025",
       "carId": "Hyper_9x8 Wing Custom Team 2025",

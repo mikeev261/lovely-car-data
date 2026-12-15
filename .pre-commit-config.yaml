@@ -3,20 +3,50 @@ repos:
   rev: v4.3.0
   hooks:
   - id: check-json
-    exclude: ^(data|src_data)[/\\]
+    exclude: ^(data|src_data)/
     types: [file]  # override `types: [json]`
     files: \.(json)$
   - id: pretty-format-json
     args: ['--autofix', '--no-sort-keys']
     types: [file]  # override `types: [json]`
     files: \.(json)$
-    exclude: ^(data|src_data)[/\\]
+    exclude: ^(data|down_data|src_data)/
 
 - repo: local
   hooks:
+  - id: build-profiles
+    name: Build generated profiles
+    entry: python scripts/build_profiles.py
+    language: system
+    files: ^src_data/.*\.jsonc$
+    pass_filenames: false
   - id: generate-manifest
     name: Generate Manifest
     entry: python scripts/generate_manifest.py
     language: system
-    files: ^(data|src_data)[/\\]
+    files: ^(data|src_data)/
+    pass_filenames: false
+  - id: validate-custom-schema
+    name: Validate generated profiles
+    entry: python scripts/validate_schema.py data/lmu
+    language: system
+    files: ^(data/lmu|src_data/lmu)/
+    pass_filenames: false
+  - id: downgrade-schema
+    name: Generate v2.0.0 compatibility data
+    entry: python scripts/downgrade_schema.py data down_data
+    language: system
+    files: ^(data|src_data|scripts)/
+    pass_filenames: false
+  - id: validate-legacy-schema
+    name: Validate v2.0.0 compatibility data
+    entry: python scripts/validate_legacy_schema.py down_data
+    language: system
+    files: ^(data|down_data|src_data|scripts)/
+    pass_filenames: false
+  - id: python-tests
+    name: Run Python tests
+    entry: python -m pytest -q
+    language: system
+    files: ^(scripts|tests)/.*\.py$
     pass_filenames: false

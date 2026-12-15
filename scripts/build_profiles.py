@@ -1,107 +1,146 @@
-import os
+#!/usr/bin/env python3
+"""Transactionally compile JSONC templates into generated LMU profiles."""
+
+from __future__ import annotations
+
+import copy
 import json
+import os
 import re
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any
 
-def load_jsonc(filepath):
-    with open(filepath, 'r', encoding='utf-8') as f:
-        content = f.read()
-    # Strip true comments (//) before parsing, safely ignoring strings
-    content = re.sub(r'("(?:\\"|[^"])*")|//.*', lambda m: m.group(1) if m.group(1) else '', content)
-    return json.loads(content)
+import format_json
 
-def build_profiles(src_base_dir, out_base_dir):
-    # For now, we only process lmu, but can be expanded
-    src_dir = os.path.join(src_base_dir, 'lmu')
-    out_dir = os.path.join(out_base_dir, 'lmu')
-    
-    if not os.path.exists(src_dir):
-        print(f"Source directory {src_dir} does not exist.")
-        return
-        
-    import shutil
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
-    os.makedirs(out_dir, exist_ok=True)
-    
-    generated_files = []
-    
-    # Process all JSONC files in the source directory
-    for filename in os.listdir(src_dir):
-        if not filename.endswith('.jsonc'):
+
+class ProfileBuildError(RuntimeError):
+    pass
+
+
+def load_jsonc(filepath: str | Path) -> dict[str, Any]:
+    with open(filepath, "r", encoding="utf-8") as handle:
+        content = handle.read()
+    content = re.sub(
+        r'("(?:\\"|[^"])*")|//.*',
+        lambda match: match.group(1) if match.group(1) else "",
+        content,
+    )
+    value = json.loads(content)
+    if not isinstance(value, dict):
+        raise ValueError("template root must be an object")
+    return value
+
+
+def _expand_rpm_generators(profile: dict[str, Any]) -> None:
+    led_count = profile.get("ledNumber", 10)
+    for gear_map in profile.get("ledRpm", []):
+        if not isinstance(gear_map, dict):
             continue
-            
-        filepath = os.path.join(src_dir, filename)
-        try:
-            template_data = load_jsonc(filepath)
-        except Exception as e:
-            print(f"Error parsing {filename}: {e}")
-            continue
-                
-        variants = template_data.pop('variants', [])
-        
-        for variant in variants:
-            final_data = {}
-            # Copy all fields from template first
-            for k, v in template_data.items():
-                final_data[k] = v
-                
-            # Inject variant specific fields (overriding template)
-            for k, v in variant.items():
-                if k != "fileName":
-                    final_data[k] = v
-                
-            # Process ledRpm generators and strip mock comment keys
-            if "ledRpm" in final_data:
-                led_count = final_data.get("ledNumber", 10)
-                for gear_obj in final_data["ledRpm"]:
-                    keys_to_remove = [k for k in gear_obj.keys() if k.startswith("//")]
-                    for k in keys_to_remove:
-                        del gear_obj[k]
-                    for k, v in gear_obj.items():
-                        if isinstance(v, dict) and "redline" in v and "step" in v:
-                            redline = v["redline"]
-                            step = v["step"]
-                            direction = v.get("direction", "left-to-right")
-                            
-                            base_array = [0] * led_count
-                            if direction == "left-to-right":
-                                for i in range(led_count):
-                                    base_array[i] = int(round(redline - (led_count - 1 - i) * step))
-                            elif direction == "right-to-left":
-                                for i in range(led_count):
-                                    base_array[i] = int(round(redline - i * step))
-                            elif direction == "outside-in":
-                                max_dist = (led_count - 1) // 2
-                                for i in range(led_count):
-                                    dist_from_edge = min(i, led_count - 1 - i)
-                                    base_array[i] = int(round(redline - (max_dist - dist_from_edge) * step))
-                            elif direction == "inside-out":
-                                for i in range(led_count):
-                                    dist_from_edge = min(i, led_count - 1 - i)
-                                    base_array[i] = int(round(redline - dist_from_edge * step))
-                                    
-                            gear_obj[k] = [redline] + base_array
-                
-            out_filename = variant.get("fileName")
-            if not out_filename:
+        for key in [name for name in gear_map if name.startswith("//")]:
+            del gear_map[key]
+        for gear, value in list(gear_map.items()):
+            if not isinstance(value, dict) or "redline" not in value or "step" not in value:
                 continue
-                
-            out_filepath = os.path.join(out_dir, out_filename)
-            
-            # Use the custom formatter to keep ledColor and ledRpm inline
-            import format_json
-            json_str = format_json.format_car_profile(final_data)
-            
-            with open(out_filepath, 'w', encoding='utf-8') as f:
-                f.write(json_str)
-                
-            generated_files.append(out_filepath)
-            
-    print(f"Successfully built {len(generated_files)} profiles in {out_dir}")
+            redline = value["redline"]
+            step = value["step"]
+            direction = value.get("direction", "left-to-right")
+            base_array = [0] * led_count
+            if direction == "left-to-right":
+                for index in range(led_count):
+                    base_array[index] = int(round(redline - (led_count - 1 - index) * step))
+            elif direction == "right-to-left":
+                for index in range(led_count):
+                    base_array[index] = int(round(redline - index * step))
+            elif direction == "outside-in":
+                max_distance = (led_count - 1) // 2
+                for index in range(led_count):
+                    distance = min(index, led_count - 1 - index)
+                    base_array[index] = int(round(redline - (max_distance - distance) * step))
+            elif direction == "inside-out":
+                for index in range(led_count):
+                    distance = min(index, led_count - 1 - index)
+                    base_array[index] = int(round(redline - distance * step))
+            else:
+                raise ProfileBuildError(f"unsupported RPM generator direction {direction!r} for gear {gear!r}")
+            gear_map[gear] = [redline] + base_array
 
-if __name__ == '__main__':
-    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    src_base_dir = os.path.join(project_root, 'src_data')
-    out_base_dir = os.path.join(project_root, 'data')
-    
-    build_profiles(src_base_dir, out_base_dir)
+
+def build_profiles(src_base_dir: str | Path, out_base_dir: str | Path) -> int:
+    src_dir = Path(src_base_dir).resolve() / "lmu"
+    out_base = Path(out_base_dir).resolve()
+    out_dir = out_base / "lmu"
+    if not src_dir.is_dir():
+        raise ProfileBuildError(f"source directory does not exist: {src_dir}")
+    if out_dir.parent != out_base or out_dir.name != "lmu":
+        raise ProfileBuildError(f"refusing unexpected output directory: {out_dir}")
+
+    out_base.mkdir(parents=True, exist_ok=True)
+    temporary_dir = Path(tempfile.mkdtemp(prefix=".lmu-build-", dir=out_base))
+    generated_by: dict[str, str] = {}
+    try:
+        for template_path in sorted(src_dir.glob("*.jsonc"), key=lambda path: path.name):
+            try:
+                template = load_jsonc(template_path)
+            except (OSError, json.JSONDecodeError, ValueError) as error:
+                raise ProfileBuildError(f"could not parse {template_path.name}: {error}") from error
+
+            variants = template.pop("variants", None)
+            if not isinstance(variants, list):
+                raise ProfileBuildError(f"{template_path.name}: 'variants' must be an array")
+            # Compatibility metadata belongs to the source template, not the
+            # runtime profile. The downgrade step reads it directly from
+            # src_data when producing the legacy tree.
+            template.pop("_downgradeOverrides", None)
+            for variant_index, variant in enumerate(variants):
+                location = f"{template_path.name} variant {variant_index + 1}"
+                if not isinstance(variant, dict):
+                    raise ProfileBuildError(f"{location}: variant must be an object")
+                output_name = variant.get("fileName")
+                if not isinstance(output_name, str) or not output_name.endswith(".json"):
+                    raise ProfileBuildError(f"{location}: missing or invalid fileName")
+                if Path(output_name).name != output_name:
+                    raise ProfileBuildError(f"{location}: fileName must not contain a path")
+                if output_name in generated_by:
+                    raise ProfileBuildError(
+                        f"duplicate output {output_name!r}: {generated_by[output_name]} and {location}"
+                    )
+                generated_by[output_name] = location
+
+                profile = copy.deepcopy(template)
+                profile.update(
+                    {
+                        key: copy.deepcopy(value)
+                        for key, value in variant.items()
+                        if key not in {"fileName", "_downgradeOverrides"}
+                    }
+                )
+                _expand_rpm_generators(profile)
+                output_path = temporary_dir / output_name
+                output_path.write_text(format_json.format_car_profile(profile), encoding="utf-8")
+
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        temporary_dir.replace(out_dir)
+    except Exception:
+        if temporary_dir.exists():
+            shutil.rmtree(temporary_dir)
+        raise
+
+    print(f"Successfully built {len(generated_by)} profiles in {out_dir}")
+    return len(generated_by)
+
+
+def main() -> int:
+    project_root = Path(__file__).resolve().parent.parent
+    try:
+        build_profiles(project_root / "src_data", project_root / "data")
+    except ProfileBuildError as error:
+        print(f"Profile build failed: {error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
