@@ -202,10 +202,13 @@ def format_car_profile(data):
     json_str = re.sub(r'(^|\n)(\s*)"([RN1-9])":\s*\[([^\]]*)\]', lambda m: compress_rpm(m), json_str)
     return json_str + "\n"
 
-def process_directory(src_dir, dest_dir):
+def process_directory(src_dir, dest_dir, templates_root=None):
     import shutil
+    import sys
+
     written_files = set()
-    compatibility_overrides = load_template_compatibility_overrides()
+    errors = []
+    compatibility_overrides = load_template_compatibility_overrides(templates_root)
     for root, dirs, files in os.walk(src_dir):
         # Determine the relative path to maintain directory structure
         rel_path = os.path.relpath(root, src_dir)
@@ -218,10 +221,10 @@ def process_directory(src_dir, dest_dir):
                 continue
             src_path = os.path.join(root, filename)
             dest_path = os.path.join(current_dest_dir, filename)
+            relative_path = os.path.relpath(src_path, src_dir).replace(os.sep, "/")
             
             try:
                 data = load_jsonc(src_path)
-                relative_path = os.path.relpath(src_path, src_dir).replace(os.sep, "/")
                 compatibility_override = compatibility_overrides.get(relative_path)
                 # Profiles that are already legacy-compatible should remain byte-for-byte
                 # identical to upstream. Only extended profiles need transformation.
@@ -241,7 +244,15 @@ def process_directory(src_dir, dest_dir):
                     shutil.copyfile(src_path, dest_path)
                 written_files.add(os.path.normcase(os.path.abspath(dest_path)))
             except Exception as e:
-                print(f"Error processing {filename}: {e}")
+                message = f"{relative_path}: {e}"
+                errors.append(message)
+                print(f"Error processing {message}", file=sys.stderr)
+
+    if errors:
+        details = "\n".join(f"- {err}" for err in errors)
+        raise RuntimeError(
+            f"Aborted compatibility downgrade due to {len(errors)} error(s):\n{details}"
+        )
 
     # Keep the compatibility tree an exact mirror. Previous versions left renamed
     # and deleted profiles behind, allowing ghost cars into deployments.
@@ -269,4 +280,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage: python downgrade_schema.py <src_dir> <dest_dir>")
         sys.exit(1)
-    process_directory(sys.argv[1], sys.argv[2])
+    try:
+        process_directory(sys.argv[1], sys.argv[2])
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        sys.exit(1)
